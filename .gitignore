@@ -1,0 +1,29 @@
+# Local KITTI datasets and generated sensor data
+datasets/
+*.bag
+*.db3
+*.mcap
+*.pcd
+*.bin
+
+# ROS 2 build and runtime output
+/build/
+/install/
+/log/
+**/build/
+**/install/
+**/log/
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+
+# Large generated mapping/benchmark outputs; selected source reports are tracked
+results/**/Scans/
+results/**/launch.log
+results/**/odom_poses.txt
+results/**/optimized_poses.txt
+results/**/times.txt
+results/**/loop_edges.csv
+results/**/comparison.json
+results/**/final_comparison.json
