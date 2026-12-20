@@ -1,0 +1,95 @@
+{
+  "experiment": "E1_kernel_only",
+  "status": "complete",
+  "started_local": "2026-12-19 13:21:56 +0800",
+  "dataset": {
+    "name": "KITTI odometry sequence 00",
+    "local_path": "/home/alice/loop_closure_ws/datasets/KITTI",
+    "frames": "0..4540 inclusive",
+    "lidar": "data_odometry_velodyne/dataset/sequences/00/velodyne/*.bin",
+    "timestamps": "/home/alice/loop_closure_ws/datasets/KITTI/data_odometry_color/dataset/sequences/00/times.txt",
+    "ground_truth": "/home/alice/loop_closure_ws/datasets/KITTI/data_odometry_poses/dataset/poses/00.txt",
+    "calibration": "/home/alice/loop_closure_ws/datasets/KITTI/data_odometry_calib/dataset/sequences/00/calib.txt"
+  },
+  "parameters": {
+    "sc_dist_thres": 0.15,
+    "robust_kernel": "legacy_cauchy",
+    "legacy_cauchy_definition": "single 6D BetweenFactor<Pose3>; Cauchy(1); diagonal variances [0.5]*6",
+    "sc_loop_legacy_schedule": false,
+    "sc_loop_icp_queue_capacity_parameter": 8,
+    "effective_queue_limit": 8,
+    "playback_rate": 1.0,
+    "use_rviz": false,
+    "save_keyframe_scans": false,
+    "loop_delta_translation_m": 1.0,
+    "loop_delta_rotation_rad": 0.1,
+    "keyframe_meter_gap": 0.5,
+    "sc_max_radius": 80.0,
+    "mapviz_filter_size": 0.2
+  },
+  "environment": {
+    "ROS_DOMAIN_ID": "61",
+    "ROS_LOCALHOST_ONLY": "1",
+    "OMP_THREAD_LIMIT": "4"
+  },
+  "command": [
+    "ros2",
+    "launch",
+    "kitti_ros2_player",
+    "kitti_scan_context_gt_demo.launch.py",
+    "start_index:=0",
+    "end_index:=4540",
+    "playback_rate:=1.0",
+    "use_rviz:=false",
+    "sc_dist_thres:=0.15",
+    "robust_kernel:=legacy_cauchy",
+    "sc_loop_legacy_schedule:=false",
+    "sc_loop_icp_queue_capacity:=8",
+    "save_keyframe_scans:=false",
+    "loop_delta_translation_m:=1.0",
+    "loop_delta_rotation_rad:=0.1",
+    "save_directory:=/home/alice/loop_closure_ws/experiments/kitti00_legacy_cauchy_repro_20261219/E1_kernel_only/"
+  ],
+  "output_directory": "/home/alice/loop_closure_ws/experiments/kitti00_legacy_cauchy_repro_20261219/E1_kernel_only",
+  "source_fingerprint": {
+    "workspace_head": "4617c60ca9c6db14ffd931c7e332d7ae96aa7993",
+    "workspace_status": "M src/kitti_ros2_player/launch/kitti_scan_context_demo.launch.py\n M src/kitti_ros2_player/launch/kitti_scan_context_gt_demo.launch.py\n M src/sc_pgo/include/sc_pgo/loop_noise.hpp\n M src/sc_pgo/src/laserPosegraphOptimization.cpp\n?? experiments/",
+    "sc_pgo_head": "a95c8456bf971f9cefc9f566ec49099c6a294465",
+    "source_sha256": {
+      "src/sc_pgo/src/laserPosegraphOptimization.cpp": "a03744f2910c240e2e9c63adb05c800655fdbcda4e87f4ddc27a334150e4b89e",
+      "src/sc_pgo/include/sc_pgo/loop_noise.hpp": "ad39a88ee02cdc6080ca9976f531e6e3ec95bd35477958a4d5c5d9fc5e5a0358",
+      "src/kitti_ros2_player/launch/kitti_scan_context_demo.launch.py": "b4e984670a912915d8f9278314a366d2c069358287255e802b90137811d945c8",
+      "src/kitti_ros2_player/launch/kitti_scan_context_gt_demo.launch.py": "8a9459d04a8e478ffc682dbdac3eec57ffb13c939ac4feff0d6baf17123765da"
+    }
+  },
+  "finished_local": "2026-12-19 13:29:51 +0800",
+  "metrics": {
+    "keyframes": 4195,
+    "odom_translation_rmse_m": 0.0003286678823018367,
+    "odom_rotation_rmse_deg": 0.028771795876588582,
+    "optimized_translation_rmse_m": 3.985979122530673,
+    "optimized_rotation_rmse_deg": 0.8367450288467793
+  },
+  "loop_statistics": {
+    "detected": 201,
+    "queued": 129,
+    "duplicates": 0,
+    "dropped": 72,
+    "icp_processed": 129,
+    "accepted": 128,
+    "rejected": 1,
+    "accepted_edge_rows": 128,
+    "unique_accepted_edge_pairs": 128,
+    "queue_drop_warning_lines": 72
+  },
+  "queue_pending_at_shutdown_estimate": 0,
+  "artifacts": [
+    "command.txt",
+    "launch.log",
+    "manifest.json",
+    "times.txt",
+    "odom_poses.txt",
+    "optimized_poses.txt",
+    "loop_edges.csv"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "experiment": "gate_2p0m_0p1rad",
+  "keyframes": 4194,
+  "odom_translation_rmse_m": 0.0003287057508195336,
+  "odom_rotation_rmse_deg": 0.02877522578610504,
+  "optimized_translation_rmse_m": 2.928100548425818,
+  "optimized_rotation_rmse_deg": 0.6945577110321113,
+  "detected": 159,
+  "queued": 124,
+  "duplicates": 0,
+  "dropped": 35,
+  "icp_processed": 124,
+  "accepted": 29,
+  "icp_rejected": 0,
+  "geometry_rejected": 95,
+  "inserted_edge_rows": 29,
+  "geometry_rejected_edge_rows": 95,
+  "pending": 0
+}

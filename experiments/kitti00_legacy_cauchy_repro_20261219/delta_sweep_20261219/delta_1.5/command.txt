@@ -1,0 +1,2 @@
+ROS_DOMAIN_ID=61 ROS_LOCALHOST_ONLY=1 OMP_THREAD_LIMIT=4
+ros2 launch kitti_ros2_player kitti_scan_context_gt_demo.launch.py start_index:=0 end_index:=4540 playback_rate:=1.0 use_rviz:=false sc_dist_thres:=0.15 robust_kernel:=legacy_cauchy legacy_cauchy_delta:=1.5 sc_loop_legacy_schedule:=false sc_loop_icp_queue_capacity:=8 save_keyframe_scans:=false loop_delta_translation_m:=1.0 loop_delta_rotation_rad:=0.1 save_directory:=/home/alice/loop_closure_ws/experiments/kitti00_legacy_cauchy_repro_20261219/delta_sweep_20261219/delta_1.5/

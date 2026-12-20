@@ -96,7 +96,9 @@ std::queue<std::pair<int, int>> scLoopICPBuf;
 // ICP so repeated detections cannot grow memory without limit.
 std::set<std::pair<int, int>> scLoopCandidatesSeen;
 std::size_t maxSCLoopICPQueue = 8;
+bool scLoopLegacySchedule = false;
 int lastSCLoopDetectionNode = -1;
+bool saveKeyframeScans = true;
 std::atomic<std::uint64_t> scLoopDetectedCount{0};
 std::atomic<std::uint64_t> scLoopQueuedCount{0};
 std::atomic<std::uint64_t> scLoopDuplicateCount{0};
@@ -810,9 +812,11 @@ void process_pg()
 
       // save utility
       std::string curr_node_idx_str = padZeros(curr_node_idx);
-      pcl::io::savePCDFileBinary(
-        pgScansDirectory + curr_node_idx_str + ".pcd",
-        *thisKeyFrame);                            // scan
+      if (saveKeyframeScans) {
+        pcl::io::savePCDFileBinary(
+          pgScansDirectory + curr_node_idx_str + ".pcd",
+          *thisKeyFrame);                          // scan
+      }
       pgTimeSaveStream << timeLaser << std::endl;  // path
       pgTimeSaveStream.flush();
     }
@@ -834,12 +838,14 @@ void performSCLoopClosure(void)
     return;
   }
 
-  // process_lcd runs at 10 Hz, while a new keyframe arrives much less often.
-  // Do not run the same detection repeatedly for the same keyframe.
-  if (curr_node_idx == lastSCLoopDetectionNode) {
-    return;
+  // The legacy mode reproduces the original 10 Hz scheduling, which may
+  // enqueue the same candidate repeatedly while a keyframe remains current.
+  if (!scLoopLegacySchedule) {
+    if (curr_node_idx == lastSCLoopDetectionNode) {
+      return;
+    }
+    lastSCLoopDetectionNode = curr_node_idx;
   }
-  lastSCLoopDetectionNode = curr_node_idx;
 
   auto detectResult =
     scManager.detectLoopClosureID();    // first: nn index, second: yaw diff
@@ -855,18 +861,20 @@ void performSCLoopClosure(void)
        << curr_node_idx << endl;
 
   std::lock_guard<std::mutex> lock(mBuf);
-  if (!scLoopCandidatesSeen.insert(candidate).second) {
-    scLoopDuplicateCount.fetch_add(1);
-    return;
-  }
+  if (!scLoopLegacySchedule) {
+    if (!scLoopCandidatesSeen.insert(candidate).second) {
+      scLoopDuplicateCount.fetch_add(1);
+      return;
+    }
 
-  if (scLoopICPBuf.size() >= maxSCLoopICPQueue) {
-    scLoopDroppedCount.fetch_add(1);
-    RCLCPP_WARN(
-      nh->get_logger(),
-      "Dropping SC loop candidate prev=%d curr=%d because ICP queue is full (%zu/%zu)",
-      candidate.first, candidate.second, scLoopICPBuf.size(), maxSCLoopICPQueue);
-    return;
+    if (scLoopICPBuf.size() >= maxSCLoopICPQueue) {
+      scLoopDroppedCount.fetch_add(1);
+      RCLCPP_WARN(
+        nh->get_logger(),
+        "Dropping SC loop candidate prev=%d curr=%d because ICP queue is full (%zu/%zu)",
+        candidate.first, candidate.second, scLoopICPBuf.size(), maxSCLoopICPQueue);
+      return;
+    }
   }
 
   scLoopICPBuf.push(candidate);
@@ -1047,8 +1055,13 @@ int main(int argc, char ** argv)
     return 1;
   }
   maxSCLoopICPQueue = static_cast<std::size_t>(configured_loop_queue_capacity);
-  RCLCPP_INFO(
-    nh->get_logger(), "SC loop ICP candidate queue capacity=%zu", maxSCLoopICPQueue);
+  scLoopLegacySchedule = nh->declare_parameter<bool>("sc_loop_legacy_schedule", false);
+  if (scLoopLegacySchedule) {
+    RCLCPP_INFO(nh->get_logger(), "SC loop legacy schedule enabled: deduplication and queue limit disabled");
+  } else {
+    RCLCPP_INFO(
+      nh->get_logger(), "SC loop ICP candidate queue capacity=%zu", maxSCLoopICPQueue);
+  }
 
   // The noise model is immutable for all factors created in this run.
   rcl_interfaces::msg::ParameterDescriptor startup_only;
@@ -1069,6 +1082,9 @@ int main(int argc, char ** argv)
   RCLCPP_INFO(
     nh->get_logger(), "SC loop noise: kernel=%s delta_translation_m=%.6g delta_rotation_rad=%.6g",
     loopKernelMode.c_str(), translation_delta_m, rotation_delta_rad);
+
+  saveKeyframeScans = nh->declare_parameter<bool>("save_keyframe_scans", true);
+  RCLCPP_INFO(nh->get_logger(), "Save keyframe PCD scans: %s", saveKeyframeScans ? "true" : "false");
 
   nh->declare_parameter<std::string>("save_directory", "/");
   save_directory = nh->get_parameter("save_directory").as_string();
@@ -1108,17 +1124,18 @@ int main(int argc, char ** argv)
   pgTimeSaveStream.precision(std::numeric_limits<double>::max_digits10);
   pgScansDirectory = save_directory + "Scans/";
 
-  // Fix: Replace system() calls with std::filesystem (prevents shell injection)
-  try {
-    if (std::filesystem::exists(pgScansDirectory)) {
-      std::filesystem::remove_all(pgScansDirectory);
+  if (saveKeyframeScans) {
+    try {
+      if (std::filesystem::exists(pgScansDirectory)) {
+        std::filesystem::remove_all(pgScansDirectory);
+      }
+      std::filesystem::create_directories(pgScansDirectory);
+    } catch (const std::filesystem::filesystem_error & e) {
+      RCLCPP_ERROR(
+        nh->get_logger(), "Failed to setup directory %s: %s",
+        pgScansDirectory.c_str(), e.what());
+      throw;
     }
-    std::filesystem::create_directories(pgScansDirectory);
-  } catch (const std::filesystem::filesystem_error & e) {
-    RCLCPP_ERROR(
-      nh->get_logger(), "Failed to setup directory %s: %s",
-      pgScansDirectory.c_str(), e.what());
-    throw;
   }
 
   keyframeRadGap = deg2rad(keyframeDegGap);

@@ -1,0 +1,82 @@
+{
+  "experiment": "delta_1.0",
+  "status": "complete",
+  "started_local": "2026-12-19 15:19:14 +0800",
+  "dataset": "KITTI odometry sequence 00; frames 0..4540; ground truth odometry input",
+  "parameters": {
+    "sc_dist_thres": 0.15,
+    "robust_kernel": "legacy_cauchy",
+    "legacy_cauchy_delta": 1.0,
+    "legacy_cauchy_whitened_delta": 1.0,
+    "factor": "single 6D BetweenFactor<Pose3>, diagonal variances [0.5]*6",
+    "sc_loop_legacy_schedule": false,
+    "sc_loop_icp_queue_capacity": 8,
+    "playback_rate": 1.0,
+    "use_rviz": false,
+    "save_keyframe_scans": false,
+    "loop_delta_translation_m": 1.0,
+    "loop_delta_rotation_rad": 0.1,
+    "drain_after_player_seconds": 20
+  },
+  "environment": {
+    "ROS_DOMAIN_ID": "61",
+    "ROS_LOCALHOST_ONLY": "1",
+    "OMP_THREAD_LIMIT": "4"
+  },
+  "command": [
+    "ros2",
+    "launch",
+    "kitti_ros2_player",
+    "kitti_scan_context_gt_demo.launch.py",
+    "start_index:=0",
+    "end_index:=4540",
+    "playback_rate:=1.0",
+    "use_rviz:=false",
+    "sc_dist_thres:=0.15",
+    "robust_kernel:=legacy_cauchy",
+    "legacy_cauchy_delta:=1.0",
+    "sc_loop_legacy_schedule:=false",
+    "sc_loop_icp_queue_capacity:=8",
+    "save_keyframe_scans:=false",
+    "loop_delta_translation_m:=1.0",
+    "loop_delta_rotation_rad:=0.1",
+    "save_directory:=/home/alice/loop_closure_ws/experiments/kitti00_legacy_cauchy_repro_20261219/delta_sweep_20261219/delta_1.0/"
+  ],
+  "source_fingerprint": {
+    "workspace_head": "4617c60ca9c6db14ffd931c7e332d7ae96aa7993",
+    "source_sha256": {
+      "src/sc_pgo/include/sc_pgo/loop_noise.hpp": "30805dd16eda161cb36afb3c383e0f6e1f7d49e0f75c65715f811e6d1a7c185e",
+      "src/sc_pgo/src/laserPosegraphOptimization.cpp": "b1f60cafdab4137c13f143aa1f8fe6d246f82200f1d053d3a94c988205392b88",
+      "src/kitti_ros2_player/launch/kitti_scan_context_gt_demo.launch.py": "66ae87f548c5442f89e61a20c542d00808ba06d4852f29a47b53b77ec939373b"
+    }
+  },
+  "finished_local": "2026-12-19 15:27:10 +0800",
+  "metrics": {
+    "keyframes": 4193,
+    "odom_translation_rmse_m": 0.00032868791641491865,
+    "odom_rotation_rmse_deg": 0.028776812638377447,
+    "optimized_translation_rmse_m": 4.59486502503423,
+    "optimized_rotation_rmse_deg": 0.8720391257138073
+  },
+  "loop_statistics": {
+    "detected": 236,
+    "queued": 144,
+    "duplicates": 0,
+    "dropped": 92,
+    "icp_processed": 144,
+    "accepted": 131,
+    "rejected": 13,
+    "accepted_edge_rows": 131,
+    "unique_accepted_edge_pairs": 131
+  },
+  "queue_pending_at_shutdown_estimate": 0,
+  "artifacts": [
+    "command.txt",
+    "launch.log",
+    "manifest.json",
+    "times.txt",
+    "odom_poses.txt",
+    "optimized_poses.txt",
+    "loop_edges.csv"
+  ]
+}

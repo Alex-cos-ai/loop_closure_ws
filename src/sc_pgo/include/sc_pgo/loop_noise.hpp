@@ -56,8 +56,11 @@ public:
 
   LoopNoise(const std::string & mode, double translation_delta_m, double rotation_delta_rad)
   {
-    if (mode != "none" && mode != "huber" && mode != "cauchy") {
-      throw std::invalid_argument("robust_kernel must be none, huber, or cauchy; got " + mode);
+    if (mode != "none" && mode != "huber" && mode != "cauchy" &&
+      mode != "legacy_cauchy")
+    {
+      throw std::invalid_argument(
+        "robust_kernel must be none, huber, cauchy, or legacy_cauchy; got " + mode);
     }
     if (!std::isfinite(translation_delta_m) || translation_delta_m <= 0.0 ||
       !std::isfinite(rotation_delta_rad) || rotation_delta_rad <= 0.0)
@@ -65,7 +68,11 @@ public:
       throw std::invalid_argument("loop deltas must be finite and strictly positive");
     }
     gaussian_ = gtsam::noiseModel::Diagonal::Variances(gtsam::Vector6::Constant(kVariance));
-    if (mode != "none") {
+    if (mode == "legacy_cauchy") {
+      legacy_ = gtsam::noiseModel::Robust::Create(
+        gtsam::noiseModel::mEstimator::Cauchy::Create(1),
+        gtsam::noiseModel::Diagonal::Variances(gtsam::Vector6::Constant(kVariance)));
+    } else if (mode != "none") {
       rotation_ = makeBlock(mode, rotation_delta_rad);
       translation_ = makeBlock(mode, translation_delta_m);
     }
@@ -75,7 +82,10 @@ public:
     gtsam::NonlinearFactorGraph & graph, gtsam::Key prev, gtsam::Key curr,
     const gtsam::Pose3 & measured) const
   {
-    if (rotation_) {
+    if (legacy_) {
+      graph.emplace_shared<gtsam::BetweenFactor<gtsam::Pose3>>(
+        prev, curr, measured, legacy_);
+    } else if (rotation_) {
       graph.emplace_shared<LoopBetweenBlock<0>>(prev, curr, measured, rotation_);
       graph.emplace_shared<LoopBetweenBlock<3>>(prev, curr, measured, translation_);
     } else {
@@ -88,6 +98,10 @@ public:
     const gtsam::Pose3 & measured) const
   {
     const gtsam::Vector6 r = gtsam::traits<gtsam::Pose3>::Local(measured, prev.between(curr));
+    if (legacy_) {
+      const double weight = legacy_->robust()->weight(legacy_->unweightedWhiten(r).norm());
+      return {r, weight, weight};
+    }
     return {r, blockWeight(rotation_, r.head<3>()), blockWeight(translation_, r.tail<3>())};
   }
 
@@ -118,6 +132,7 @@ private:
   }
 
   gtsam::noiseModel::Diagonal::shared_ptr gaussian_;
+  gtsam::noiseModel::Robust::shared_ptr legacy_;
   gtsam::noiseModel::Robust::shared_ptr rotation_;
   gtsam::noiseModel::Robust::shared_ptr translation_;
 };

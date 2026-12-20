@@ -23,7 +23,9 @@ def generate_launch_description():
         DeclareLaunchArgument("end_index", default_value="-1"),
         DeclareLaunchArgument("playback_rate", default_value="0.2"),
         DeclareLaunchArgument("sc_dist_thres", default_value="0.2"),
-        DeclareLaunchArgument("robust_kernel", default_value="huber", choices=["none", "huber", "cauchy"]),
+        DeclareLaunchArgument("robust_kernel", default_value="huber", choices=["none", "huber", "cauchy", "legacy_cauchy"]),
+        DeclareLaunchArgument("sc_loop_legacy_schedule", default_value="false"),
+        DeclareLaunchArgument("save_keyframe_scans", default_value="true"),
         DeclareLaunchArgument("loop_delta_translation_m", default_value="1.0"),
         DeclareLaunchArgument("loop_delta_rotation_rad", default_value="0.1"),
         DeclareLaunchArgument("kiss_voxel_size", default_value="1.0"),
@@ -91,6 +93,10 @@ def generate_launch_description():
             {"keyframe_meter_gap": 0.5},
             {"sc_dist_thres": LaunchConfiguration("sc_dist_thres")},
             {"robust_kernel": ParameterValue(LaunchConfiguration("robust_kernel"), value_type=str)},
+            {"sc_loop_legacy_schedule": ParameterValue(
+                LaunchConfiguration("sc_loop_legacy_schedule"), value_type=bool)},
+            {"save_keyframe_scans": ParameterValue(
+                LaunchConfiguration("save_keyframe_scans"), value_type=bool)},
             {"loop_delta_translation_m": ParameterValue(
                 LaunchConfiguration("loop_delta_translation_m"), value_type=float)},
             {"loop_delta_rotation_rad": ParameterValue(
